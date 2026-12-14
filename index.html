@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NVIDIA: Grafik İşlemenin Evrimi — NV1'den RTX 5090'a</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Rajdhani (Fütüristik donanım başlıkları için) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        nvidia: {
+                            green: '#76B900',
+                            greenHover: '#8CE000',
+                            dark: '#0A0A0A',
+                            surface: '#121212',
+                            card: '#181818',
+                            border: '#262626'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Rajdhani', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Özel Kaydırma Çubuğu ve NVIDIA Temalı Efektler */
+        body {
+            background-color: #0A0A0A;
+            color: #F3F4F6;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0A0A0A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #262626;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #76B900;
+        }
+
+        .nvidia-glow {
+            box-shadow: 0 0 25px rgba(118, 185, 0, 0.18);
+        }
+
+        .nvidia-card-hover {
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .nvidia-card-hover:hover {
+            transform: translateY(-5px);
+            border-color: #76B900;
+            box-shadow: 0 14px 34px -10px rgba(118, 185, 0, 0.28);
+        }
+
+        .grid-bg {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(118, 185, 0, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(118, 185, 0, 0.04) 1px, transparent 1px);
+        }
+
+        /* PCB Devre İzi Dokusu */
+        .pcb-pattern {
+            background-image: radial-gradient(rgba(118, 185, 0, 0.14) 1px, transparent 1px),
+                              radial-gradient(rgba(118, 185, 0, 0.08) 1px, #0d0d0d 1px);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+        }
+
+        /* Founders Edition Tarzı Pahlı Köşe Efekti */
+        .fe-chamfer {
+            clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+        }
+
+        /* Zaman çizelgesi dikey çizgi animasyonu */
+        .timeline-line {
+            background: linear-gradient(180deg, #76B900 0%, rgba(118, 185, 0, 0.35) 85%, transparent 100%);
+        }
+
+        /* Fan Dönüş Animasyonu */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .fan-spin {
+            transform-origin: center;
+            animation: spinSlow 9s linear infinite;
+        }
+        .group:hover .fan-spin {
+            animation-duration: 2.2s;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-nvidia-green selection:text-black">
+
+    <!-- Üst Navigasyon Çubuğu -->
+    <header class="fixed top-0 inset-x-0 z-40 bg-nvidia-dark/85 backdrop-blur-md border-b border-nvidia-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Marka Logosu (Özel SVG) -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 rounded-lg bg-nvidia-green flex items-center justify-center shadow-lg shadow-nvidia-green/20 group-hover:scale-105 transition-transform">
+                    <svg class="w-6 h-6 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M2 12C5 7 9 5 14 5C18 5 21 8 22 12C20 16 16 19 11 19C7 19 4 16 2 12Z" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-display font-bold text-xl tracking-wider text-white leading-none">NVIDIA</span>
+                    <span class="text-[10px] tracking-[0.2em] text-nvidia-green font-semibold uppercase">GPU Kronolojisi</span>
+                </div>
+            </a>
+
+            <!-- Hızlı Menü -->
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-gray-300">
+                <a href="#tarihce" class="hover:text-nvidia-green transition-colors">Zaman Çizelgesi</a>
+                <a href="#evrim-grafigi" class="hover:text-nvidia-green transition-colors">Mimari Sıçrama</a>
+                <a href="#karsilastir" class="hover:text-nvidia-green transition-colors">Kart Karşılaştır</a>
+                <a href="#rtx5090-ozel" class="hover:text-nvidia-green transition-colors flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-nvidia-green animate-pulse"></span>
+                    RTX 5090 Blackwell
+                </a>
+            </nav>
+
+            <!-- Hızlı Dönem Seçici (Mobil/Masaüstü) -->
+            <a href="#tarihce" class="px-4 py-2 rounded-lg bg-nvidia-card border border-nvidia-border hover:border-nvidia-green text-xs font-semibold text-white transition-all flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-nvidia-green"></span>
+                <span>1995 — 2025</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Bölümü -->
+    <section class="relative pt-28 pb-20 lg:pt-36 lg:pb-28 overflow-hidden grid-bg border-b border-nvidia-border">
+        <!-- Arka Plan Işık Huzmesi -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[320px] bg-nvidia-green/12 blur-[130px] rounded-full pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <!-- Sol Metin Alanı -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-nvidia-card border border-nvidia-border mb-6">
+                        <span class="w-2 h-2 rounded-full bg-nvidia-green animate-ping"></span>
+                        <span class="text-xs font-semibold tracking-wider uppercase text-gray-300">30 Yıllık Grafik ve Yapay Zeka Devrimi</span>
+                    </div>
+
+                    <h1 class="font-display text-4xl sm:text-6xl lg:text-[64px] font-bold tracking-tight text-white mb-6 leading-[1.06]">
+                        NVIDIA: Grafik İşlemenin Evrimi
+                        <span class="block text-transparent bg-clip-text bg-gradient-to-r from-nvidia-green via-[#A3E635] to-nvidia-green mt-2">
+                            NV1'den RTX 5090'a
+                        </span>
+                    </h1>
+
+                    <p class="max-w-2xl mx-auto lg:mx-0 text-base sm:text-lg text-gray-400 leading-relaxed mb-9">
+                        1995 yılında çoklu ortam hızlandırıcısı <strong class="text-gray-200">NV1</strong> ile başlayan yolculuk; dünyanın ilk GPU'su <strong class="text-gray-200">GeForce 256</strong>, CUDA devrimi, gerçek zamanlı Ray Tracing ve <strong class="text-nvidia-green">Blackwell mimarili RTX 5090</strong> ile modern bilişimin kaderini yeniden yazdı.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                        <a href="#tarihce" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-nvidia-green hover:bg-nvidia-greenHover text-black font-bold text-sm tracking-wide uppercase transition-all shadow-lg shadow-nvidia-green/25 flex items-center justify-center gap-2">
+                            <span>Görsel Arşivi Keşfet</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </a>
+                        <button onclick="openModalById('rtx-5090')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-nvidia-card hover:bg-neutral-800 border border-nvidia-border hover:border-nvidia-green text-white font-semibold text-sm tracking-wide transition-all flex items-center justify-center gap-2">
+                            <span>Zirveyi İncele: RTX 5090</span>
+                            <span class="text-nvidia-green text-xs font-mono">[2025]</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sağ Vitrin Kartı: Özenle Seçilmiş Donanım Fotoğrafı + Founders Edition Katmanı -->
+                <div class="lg:col-span-5">
+                    <div class="relative rounded-2xl bg-nvidia-card border border-nvidia-border p-3 nvidia-glow group">
+                        <div class="relative rounded-xl overflow-hidden aspect-[4/3] bg-black">
+                            <img 
+                                src="https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=1000&q=85" 
+                                alt="NVIDIA GeForce RTX Donanım Mimarisi" 
+                                class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
+                                onerror="this.onerror=null; this.src='https://placehold.co/800x600/121212/76B900?text=NVIDIA+GPU+ARCHITECTURE';"
+                            />
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent"></div>
+                            
+                            <!-- Üst Donanım Telemetri Rozeti -->
+                            <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-md bg-black/80 backdrop-blur border border-nvidia-green/40 text-[11px] font-mono text-nvidia-green">
+                                    FOUNDERS ARCHIVE • 1995–2025
+                                </span>
+                                <span class="px-2.5 py-1 rounded-md bg-nvidia-green text-black font-mono font-bold text-[11px]">
+                                    92.2B TRANSİSTÖR
+                                </span>
+                            </div>
+
+                            <!-- Alt Bilgi Katmanı -->
+                            <div class="absolute bottom-4 left-4 right-4">
+                                <div class="text-xs text-nvidia-green font-mono uppercase tracking-wider">Silikon Evrimi</div>
+                                <div class="font-display text-2xl font-bold text-white mt-0.5">500nm'den 4NP Blackwell'e</div>
+                                <p class="text-xs text-gray-300 mt-1">30 yılda 90.000 kattan fazla transistör yoğunluğu artışı.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hızlı İstatistik Şeridi -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-14 pt-10 border-t border-nvidia-border/70">
+                <div class="p-4 rounded-xl bg-nvidia-surface/80 border border-nvidia-border/60 flex items-center justify-between">
+                    <div>
+                        <div class="font-display text-2xl sm:text-3xl font-bold text-nvidia-green">1995</div>
+                        <div class="text-xs text-gray-400 mt-0.5">İlk Çip: NV1 (1M Transistör)</div>
+                    </div>
+                    <span class="text-xs font-mono text-gray-600">01</span>
+                </div>
+                <div class="p-4 rounded-xl bg-nvidia-surface/80 border border-nvidia-border/60 flex items-center justify-between">
+                    <div>
+                        <div class="font-display text-2xl sm:text-3xl font-bold text-white">1999</div>
+                        <div class="text-xs text-gray-400 mt-0.5">İlk GPU: GeForce 256</div>
+                    </div>
+                    <span class="text-xs font-mono text-gray-600">02</span>
+                </div>
+                <div class="p-4 rounded-xl bg-nvidia-surface/80 border border-nvidia-border/60 flex items-center justify-between">
+                    <div>
+                        <div class="font-display text-2xl sm:text-3xl font-bold text-white">2018</div>
+                        <div class="text-xs text-gray-400 mt-0.5">Turing: Gerçek Zamanlı RTX</div>
+                    </div>
+                    <span class="text-xs font-mono text-gray-600">03</span>
+                </div>
+                <div class="p-4 rounded-xl bg-nvidia-surface/80 border border-nvidia-border/60 flex items-center justify-between">
+                    <div>
+                        <div class="font-display text-2xl sm:text-3xl font-bold text-nvidia-green">32 GB</div>
+                        <div class="text-xs text-gray-400 mt-0.5">GDDR7 • RTX 5090</div>
+                    </div>
+                    <span class="text-xs font-mono text-nvidia-green">04</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dönem Filtresi ve Görsel Zaman Çizelgesi Bölümü -->
+    <section id="tarihce" class="py-20 lg:py-28 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Bölüm Başlığı -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+                <div>
+                    <span class="text-nvidia-green font-mono text-xs uppercase tracking-widest font-semibold">Görsel & Teknik Kronoloji</span>
+                    <h2 class="font-display text-3xl sm:text-5xl font-bold text-white mt-2">Efsanevi Ekran Kartları</h2>
+                </div>
+                <p class="text-sm text-gray-400 max-w-md">
+                    Her ekran kartı için özel hazırlanan donanım görsellerini, soğutucu tasarımlarını ve mimari sıçramaları inceleyin. Detaylı galeri ve silikon şeması için kartlara tıklayın.
+                </p>
+            </div>
+
+            <!-- Etkileşimli Dönem Filtreleri -->
+            <div id="era-filters" class="flex flex-wrap gap-2.5 mb-14 pb-4 border-b border-nvidia-border">
+                <button data-era="all" class="era-btn active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-nvidia-green text-black">
+                    Tümü (1995–2025)
+                </button>
+                <button data-era="1995-1999" class="era-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-nvidia-card text-gray-300 border border-nvidia-border hover:border-nvidia-green">
+                    1995–1999: Doğuş ve İlk GPU
+                </button>
+                <button data-era="2000-2009" class="era-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-nvidia-card text-gray-300 border border-nvidia-border hover:border-nvidia-green">
+                    2000–2009: Shader & CUDA Devrimi
+                </button>
+                <button data-era="2010-2017" class="era-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-nvidia-card text-gray-300 border border-nvidia-border hover:border-nvidia-green">
+                    2010–2017: Pascal ve Saf Güç
+                </button>
+                <button data-era="2018-2023" class="era-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-nvidia-card text-gray-300 border border-nvidia-border hover:border-nvidia-green">
+                    2018–2023: RTX ve Yapay Zeka Çağı
+                </button>
+                <button data-era="2024-2025" class="era-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-nvidia-card text-gray-300 border border-nvidia-border hover:border-nvidia-green">
+                    2024–2025: Blackwell ve RTX 5090
+                </button>
+            </div>
+
+            <!-- Zaman Çizelgesi Konteyneri -->
+            <div class="relative">
+                <!-- Masaüstü Orta Dikey Çizgi -->
+                <div class="hidden lg:block absolute left-1/2 top-0 bottom-0 w-0.5 -translate-x-1/2 timeline-line"></div>
+
+                <!-- Kartların Dinamik Ekleneceği Alan -->
+                <div id="timeline-container" class="space-y-12 lg:space-y-20">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- İnteraktif Silikon & Transistör Evrimi Bölümü (İnce Detay) -->
+    <section id="evrim-grafigi" class="py-20 bg-nvidia-surface border-t border-nvidia-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+                <div>
+                    <span class="text-nvidia-green font-mono text-xs uppercase tracking-widest font-semibold">Mühendislik Ölçeği</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Transistör Sayısı ve Bellek Sıçraması</h2>
+                </div>
+                <div class="flex gap-2">
+                    <button id="metric-transistor" onclick="switchChartMetric('transistor')" class="px-4 py-2 rounded-lg bg-nvidia-green text-black font-bold text-xs transition-all">
+                        Transistör (Milyar)
+                    </button>
+                    <button id="metric-bandwidth" onclick="switchChartMetric('bandwidth')" class="px-4 py-2 rounded-lg bg-nvidia-card text-gray-300 border border-nvidia-border hover:border-nvidia-green font-semibold text-xs transition-all">
+                        Bellek Bant Genişliği (GB/sn)
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 rounded-2xl bg-nvidia-card border border-nvidia-border pcb-pattern">
+                <div id="evolution-bars" class="space-y-4">
+                    <!-- JS ile dinamik çubuk grafik oluşturulacak -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- İki Nesli Yan Yana Karşılaştır Aracı (İnce Detay) -->
+    <section id="karsilastir" class="py-20 border-t border-nvidia-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-nvidia-green font-mono text-xs uppercase tracking-widest font-semibold">Nesiller Arası Kıyaslama</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Efsaneleri Yan Yana Karşılaştır</h2>
+                <p class="text-sm text-gray-400 mt-2">İki farklı dönemden ekran kartı seçerek mimari, bellek, güç tüketimi ve teknolojik farkları anında görün.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+                <!-- Sol Kart Seçimi -->
+                <div class="p-6 rounded-2xl bg-nvidia-card border border-nvidia-border">
+                    <label for="compare-left" class="block text-xs font-mono text-gray-400 uppercase mb-2">1. Ekran Kartı Seçin</label>
+                    <select id="compare-left" onchange="renderComparison()" class="w-full p-3 rounded-xl bg-nvidia-dark border border-nvidia-border text-white text-sm font-semibold focus:border-nvidia-green focus:outline-none mb-5">
+                    </select>
+                    <div id="compare-left-card"></div>
+                </div>
+
+                <!-- Sağ Kart Seçimi -->
+                <div class="p-6 rounded-2xl bg-nvidia-card border border-nvidia-green/40">
+                    <label for="compare-right" class="block text-xs font-mono text-nvidia-green uppercase mb-2">2. Ekran Kartı Seçin</label>
+                    <select id="compare-right" onchange="renderComparison()" class="w-full p-3 rounded-xl bg-nvidia-dark border border-nvidia-border text-white text-sm font-semibold focus:border-nvidia-green focus:outline-none mb-5">
+                    </select>
+                    <div id="compare-right-card"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Blackwell & RTX 5090 Özel Vurgu Alanı -->
+    <section id="rtx5090-ozel" class="py-20 bg-nvidia-surface border-y border-nvidia-border relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-96 h-96 bg-nvidia-green/10 blur-[140px] rounded-full pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="rounded-2xl bg-gradient-to-br from-nvidia-card via-[#141910] to-nvidia-dark border border-nvidia-green/40 p-8 sm:p-12 nvidia-glow">
+                <div class="grid lg:grid-cols-12 gap-10 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-nvidia-green/15 border border-nvidia-green/40 text-nvidia-green text-xs font-bold uppercase tracking-wider">
+                            2025 Amiral Gemisi • Blackwell Mimarisi
+                        </div>
+                        <h2 class="font-display text-3xl sm:text-5xl font-bold text-white leading-tight">
+                            GeForce RTX 5090: Nöral Render ve Yapay Zeka Zirvesi
+                        </h2>
+                        <p class="text-gray-300 text-sm sm:text-base leading-relaxed">
+                            30 yıllık mühendislik birikiminin ulaştığı son nokta. Yeni nesil <strong class="text-white">Blackwell mimarisi</strong>, ultra hızlı <strong class="text-nvidia-green">32 GB GDDR7</strong> bellek bant genişliği ve çoklu kare oluşturma teknolojisi <strong class="text-white">DLSS 4 Multi Frame Generation</strong> ile geleneksel rasterizasyonun ötesine geçerek tam nöral grafik işleme çağını başlattı.
+                        </p>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
+                            <div class="p-3.5 rounded-xl bg-black/50 border border-nvidia-border">
+                                <div class="text-xs text-gray-400">Bellek Kapasitesi</div>
+                                <div class="font-display text-xl font-bold text-nvidia-green mt-0.5">32 GB GDDR7</div>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-black/50 border border-nvidia-border">
+                                <div class="text-xs text-gray-400">Mimari & Üretim</div>
+                                <div class="font-display text-xl font-bold text-white mt-0.5">Blackwell (4NP)</div>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-black/50 border border-nvidia-border col-span-2 sm:col-span-1">
+                                <div class="text-xs text-gray-400">Yapay Zeka Motoru</div>
+                                <div class="font-display text-xl font-bold text-white mt-0.5">DLSS 4 & 5. Nesil Tensor</div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2">
+                            <button onclick="openModalById('rtx-5090')" class="px-6 py-3.5 rounded-xl bg-nvidia-green hover:bg-nvidia-greenHover text-black font-bold text-sm transition-all inline-flex items-center gap-2">
+                                <span>RTX 5090 Galeri & Teknik Dosyasını Aç</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Özel Donanım Çip İllüstrasyonu (SVG) -->
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div class="w-full max-w-sm aspect-square rounded-2xl bg-black/80 border border-nvidia-border p-6 flex flex-col items-center justify-center relative group">
+                            <svg class="w-full h-full text-nvidia-green drop-shadow-[0_0_20px_rgba(118,185,0,0.3)]" viewBox="0 0 240 240" fill="none">
+                                <!-- Dış Devre Hatları -->
+                                <rect x="30" y="30" width="180" height="180" rx="20" stroke="#262626" stroke-width="2"/>
+                                <rect x="45" y="45" width="150" height="150" rx="14" stroke="#76B900" stroke-width="1.5" stroke-dasharray="6 4"/>
+                                <!-- Pin Bağlantıları -->
+                                <g stroke="#76B900" stroke-width="2" opacity="0.6">
+                                    <line x1="70" y1="15" x2="70" y2="30"/><line x1="95" y1="15" x2="95" y2="30"/>
+                                    <line x1="120" y1="15" x2="120" y2="30"/><line x1="145" y1="15" x2="145" y2="30"/>
+                                    <line x1="170" y1="15" x2="170" y2="30"/>
+                                    <line x1="70" y1="210" x2="70" y2="225"/><line x1="95" y1="210" x2="95" y2="225"/>
+                                    <line x1="120" y1="210" x2="120" y2="225"/><line x1="145" y1="210" x2="145" y2="225"/>
+                                    <line x1="170" y1="210" x2="170" y2="225"/>
+                                    <line x1="15" y1="70" x2="30" y2="70"/><line x1="15" y1="95" x2="30" y2="95"/>
+                                    <line x1="15" y1="120" x2="30" y2="120"/><line x1="15" y1="145" x2="30" y2="145"/>
+                                    <line x1="15" y1="170" x2="30" y2="170"/>
+                                    <line x1="210" y1="70" x2="225" y2="70"/><line x1="210" y1="95" x2="225" y2="95"/>
+                                    <line x1="210" y1="120" x2="225" y2="120"/><line x1="210" y1="145" x2="225" y2="145"/>
+                                    <line x1="210" y1="170" x2="225" y2="170"/>
+                                </g>
+                                <!-- Merkez Silikon Kalıp (GB202) -->
+                                <rect x="68" y="68" width="104" height="104" rx="10" fill="#121212" stroke="#76B900" stroke-width="2.5"/>
+                                <rect x="80" y="80" width="80" height="80" rx="6" fill="#76B900" fill-opacity="0.12"/>
+                                <text x="120" y="114" text-anchor="middle" fill="#FFFFFF" font-family="Rajdhani, sans-serif" font-weight="700" font-size="18" letter-spacing="1">GB202</text>
+                                <text x="120" y="134" text-anchor="middle" fill="#76B900" font-family="Inter, sans-serif" font-weight="600" font-size="10" letter-spacing="2">BLACKWELL</text>
+                                <text x="120" y="150" text-anchor="middle" fill="#9CA3AF" font-family="monospace" font-size="8">92.2B TRANSISTOR</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Alt Bilgi (Footer) -->
+    <footer class="bg-nvidia-surface border-t border-nvidia-border py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <div class="w-7 h-7 rounded bg-nvidia-green flex items-center justify-center">
+                    <span class="font-display font-bold text-black text-sm">NV</span>
+                </div>
+                <span class="font-display font-bold text-white tracking-wider">NVIDIA GPU TARİHÇESİ</span>
+            </div>
+            <p class="text-xs text-gray-500 text-center md:text-right">
+                1995 NV1'den 2025 GeForce RTX 5090'a kadar grafik teknolojilerinin evrimini belgeleyen görsel ve teknik vitrin projesidir.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Derinlemesine Görsel Galeri & Teknik İnceleme Modal Penceresi -->
+    <div id="gpu-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+        <div class="bg-nvidia-card border border-nvidia-border rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl shadow-black relative">
+            <!-- Modal Üst Bar -->
+            <div class="sticky top-0 bg-nvidia-card/95 backdrop-blur border-b border-nvidia-border px-6 py-4 flex items-center justify-between z-20">
+                <div class="flex items-center gap-3">
+                    <span id="modal-year" class="px-2.5 py-1 rounded bg-nvidia-green text-black font-mono font-bold text-xs">1995</span>
+                    <span id="modal-arch" class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Mimari</span>
+                </div>
+                <button onclick="closeModal()" class="p-2 rounded-lg bg-nvidia-surface hover:bg-neutral-800 text-gray-400 hover:text-white transition-colors" aria-label="Kapat">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal İçeriği -->
+            <div class="p-6 sm:p-8 space-y-6">
+                <div>
+                    <h3 id="modal-title" class="font-display text-3xl sm:text-4xl font-bold text-white">Kart Adı</h3>
+                    <p id="modal-subtitle" class="text-nvidia-green font-medium text-sm mt-1">Alt Başlık</p>
+                </div>
+
+                <!-- İnteraktif Görsel Galeri Sekmeleri -->
+                <div class="space-y-3">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="switchModalView('hardware')" id="tab-hardware" class="modal-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-nvidia-green text-black transition-all">
+                            1. Donanım & Soğutucu Tasarımı
+                        </button>
+                        <button onclick="switchModalView('photo')" id="tab-photo" class="modal-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-nvidia-dark text-gray-300 border border-nvidia-border hover:border-nvidia-green transition-all">
+                            2. Dönem Donanım Fotoğrafı
+                        </button>
+                        <button onclick="switchModalView('die')" id="tab-die" class="modal-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-nvidia-dark text-gray-300 border border-nvidia-border hover:border-nvidia-green transition-all">
+                            3. Silikon Kalıp (Die Blueprint)
+                        </button>
+                    </div>
+
+                    <!-- Görsel Sahne Alanı -->
+                    <div id="modal-visual-stage" class="rounded-xl bg-nvidia-dark border border-nvidia-border overflow-hidden relative min-h-[240px] flex items-center justify-center p-4 pcb-pattern">
+                        <!-- JS ile seçilen sekmeye göre doldurulacak -->
+                    </div>
+                </div>
+
+                <!-- Teknik Özellikler Izgarası (6 Detaylı Rozet) -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div class="p-3 rounded-xl bg-nvidia-dark border border-nvidia-border">
+                        <div class="text-[11px] text-gray-500 uppercase">Mimari & Kod Adı</div>
+                        <div id="spec-arch" class="text-sm font-bold text-white mt-0.5">-</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-nvidia-dark border border-nvidia-border">
+                        <div class="text-[11px] text-gray-500 uppercase">Bellek (VRAM)</div>
+                        <div id="spec-vram" class="text-sm font-bold text-nvidia-green mt-0.5">-</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-nvidia-dark border border-nvidia-border">
+                        <div class="text-[11px] text-gray-500 uppercase">Üretim Süreci</div>
+                        <div id="spec-node" class="text-sm font-bold text-white mt-0.5">-</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-nvidia-dark border border-nvidia-border">
+                        <div class="text-[11px] text-gray-500 uppercase">Transistör Sayısı</div>
+                        <div id="spec-transistors" class="text-sm font-bold text-white mt-0.5">-</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-nvidia-dark border border-nvidia-border">
+                        <div class="text-[11px] text-gray-500 uppercase">Güç Tüketimi (TDP)</div>
+                        <div id="spec-tdp" class="text-sm font-bold text-white mt-0.5">-</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-nvidia-dark border border-nvidia-border">
+                        <div class="text-[11px] text-gray-500 uppercase">Çıkış Fiyatı (MSRP)</div>
+                        <div id="spec-msrp" class="text-sm font-bold text-nvidia-green mt-0.5">-</div>
+                    </div>
+                </div>
+
+                <!-- Tarihsel Hikaye -->
+                <div class="space-y-2.5">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400">Tarihsel Etki ve Dönüm Noktası</h4>
+                    <p id="modal-story" class="text-sm sm:text-base text-gray-300 leading-relaxed">
+                        Açıklama metni...
+                    </p>
+                </div>
+
+                <!-- Mühendislik Notu -->
+                <div class="p-4 rounded-xl bg-nvidia-green/10 border border-nvidia-green/30">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-nvidia-green shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <div>
+                            <div class="text-xs font-bold text-nvidia-green uppercase">Mühendislik Notu</div>
+                            <p id="modal-trivia" class="text-xs sm:text-sm text-gray-300 mt-1">Trivia bilgisi...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript: Veri Seti, Özel Donanım SVG Render Motoru ve Etkileşim -->
+    <script>
+        // Her ekran kartına özel yüksek kaliteli fotoğraf + özenle tasarlanmış donanım illüstrasyonları
+        const gpuMilestones = [
+            {
+                id: 'nv1',
+                year: '1995',
+                era: '1995-1999',
+                name: 'NVIDIA NV1',
+                tagline: 'İlk Adım ve Çoklu Ortam Hızlandırıcısı',
+                arch: 'NV1 (STG2000)',
+                vram: '2 MB / 4 MB VRAM',
+                node: '500 nm',
+                transistors: '1 Milyon',
+                transistorNum: 0.001,
+                bandwidthNum: 0.8,
+                tdp: '10 W',
+                msrp: '$199',
+                feature: 'Quadratic Texture Mapping',
+                shroudStyle: 'retro-pcb',
+                photoUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80',
+                photoCaption: '1990’ların ortasındaki yeşil baskılı devre kartı (PCB) ve açık pasif çip dönemi.',
+                summary: 'NVIDIA’nın piyasaya sürdüğü ilk ticari çip. 2D/3D grafikleri, ses kartını ve Sega Saturn oyun kumandası portunu tek bir kartta birleştirdi.',
+                story: '1995 yılında tanıtılan NV1, o dönemki standart poligon tabanlı 3D işleme yerine dörtgensel doku haritalama (Quadratic Texture Mapping) yöntemini kullandı. Microsoft DirectX 1.0’ın poligon standardını benimsemesiyle ticari olarak niş kalsa da NVIDIA’ya hayati mühendislik dersleri kazandırdı.',
+                trivia: 'Sega’nın efsanevi Virtua Fighter oyunu, NV1’in dörtgensel mimarisine özel olarak uyarlanarak PC’ye getirilmişti.'
+            },
+            {
+                id: 'riva-tnt',
+                year: '1997–1998',
+                era: '1995-1999',
+                name: 'RIVA 128 & RIVA TNT',
+                tagline: 'Direct3D Hakimiyeti ve Çift İşlem Hattı',
+                arch: 'NV3 / NV4',
+                vram: '16 MB SDRAM',
+                node: '250 nm',
+                transistors: '7 Milyon',
+                transistorNum: 0.007,
+                bandwidthNum: 2.0,
+                tdp: '16 W',
+                msrp: '$149',
+                feature: 'TwiN Texel (Çift Doku)',
+                shroudStyle: 'retro-heatsink',
+                photoUrl: 'https://images.unsplash.com/photo-1563770660941-20978e870e26?auto=format&fit=crop&w=900&q=80',
+                photoCaption: 'Alüminyum pasif soğutma bloklarının silikon çipler üzerine eklendiği ilk 3D hızlandırıcılar.',
+                summary: 'NVIDIA’yı iflasın eşiğinden döndüren RIVA 128 ve ardından 3dfx Voodoo2’ye meydan okuyan 32-bit renk destekli RIVA TNT serisi.',
+                story: 'RIVA 128, endüstri standardı poligon yapısına geçerek 4 ayda 1 milyondan fazla sattı. 1998’de gelen RIVA TNT (TwiN Texel) ise aynı saat döngüsünde iki piksel işleyebilen yapısıyla 3D hızlandırıcı pazarında dengeleri NVIDIA lehine değiştirdi.',
+                trivia: 'TNT kısaltması patlayıcıya değil, "TwiN Texel" (İkiz Doku İşlemcisi) mimarisine atıfta bulunur.'
+            },
+            {
+                id: 'geforce-256',
+                year: '1999',
+                era: '1995-1999',
+                name: 'GeForce 256',
+                tagline: 'Dünyanın İlk GPU’su (Graphics Processing Unit)',
+                arch: 'NV10 (Celsius)',
+                vram: '32 MB DDR',
+                node: '220 nm',
+                transistors: '17 Milyon',
+                transistorNum: 0.017,
+                bandwidthNum: 4.8,
+                tdp: '23 W',
+                msrp: '$249',
+                feature: 'Donanımsal T&L',
+                shroudStyle: 'classic-fan',
+                photoUrl: 'https://images.unsplash.com/photo-1555617981-dac3880eac6e?auto=format&fit=crop&w=900&q=80',
+                photoCaption: 'Aktif mikro soğutucu fanların kart üzerine yerleştiği ilk gerçek GPU dönemi.',
+                summary: 'NVIDIA’nın "GPU" terimini literatüre soktuğu efsane. Dönüşüm ve aydınlatma (Transform & Lighting) yükünü işlemciden (CPU) devraldı.',
+                story: '1999’da GeForce 256 sahneye çıkana kadar ekran kartları yalnızca pikselleri ekrana çiziyordu; 3D sahne matematiğini CPU yapıyordu. GeForce 256, entegre T&L motoruyla bu yükü üstlenerek oyunlarda çok daha karmaşık karakter modellerinin önünü açtı.',
+                trivia: 'GeForce ismi, NVIDIA’nın düzenlediği "Name That Chip" (Bu Çipe İsim Ver) yarışması sonucunda 12.000 başvuru arasından seçildi.'
+            },
+            {
+                id: 'geforce-6800',
+                year: '2001–2004',
+                era: '2000-2009',
+                name: 'GeForce 3 & 6800 Ultra',
+                tagline: 'Programlanabilir Shader’lar ve SLI Dönemi',
+                arch: 'Kelvin / Curie (NV40)',
+                vram: '256 MB GDDR3',
+                node: '130 nm',
+                transistors: '222 Milyon',
+                transistorNum: 0.222,
+                bandwidthNum: 35.2,
+                tdp: '110 W',
+                msrp: '$499',
+                feature: 'Shader Model 3.0 & SLI',
+                shroudStyle: 'single-slot-shroud',
+                photoUrl: 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=80',
+                photoCaption: 'Çift slot soğutma ve harici güç bağlantılarının başladığı 2000’ler dönemi.',
+                summary: 'Sabit fonksiyonlu grafik hatlarından programlanabilir piksel/vertex gölgelendiricilere geçiş ve çift ekran kartı bağlama (SLI) teknolojisi.',
+                story: '2001’de GeForce 3 ile oyun geliştiricileri kendi ışık ve yüzey efektlerini kodlamaya başladı. 2004’te gelen GeForce 6800 Ultra ise Shader Model 3.0 desteği ve iki kartı birleştirerek performansı katlayan SLI teknolojisiyle döneminin zirvesine oturdu.',
+                trivia: 'GeForce 3, orijinal Microsoft Xbox konsolunun grafik işlemcisinin de temelini oluşturdu.'
+            },
+            {
+                id: 'gtx-8800',
+                year: '2006',
+                era: '2000-2009',
+                name: 'GeForce 8800 GTX',
+                tagline: 'Tesla Mimarisi ve CUDA’nın Doğuşu',
+                arch: 'Tesla (G80)',
+                vram: '768 MB GDDR3',
+                node: '90 nm',
+                transistors: '681 Milyon',
+                transistorNum: 0.681,
+                bandwidthNum: 86.4,
+                tdp: '155 W',
+                msrp: '$599',
+                feature: 'Unified Shader & CUDA',
+                shroudStyle: 'blower-classic',
+                photoUrl: 'https://images.unsplash.com/photo-1591489378430-ef2f4c626b35?auto=format&fit=crop&w=900&q=80',
+                photoCaption: 'Tam boy kapalı türbin (blower) soğutma bloğu ve CUDA paralel hesaplama mimarisi.',
+                summary: 'Ayrı piksel ve vertex birimlerini tek bir birleşik gölgelendirici havuzunda toplayan ve CUDA platformunu başlatan devrimsel mimari.',
+                story: '2006’da tanıtılan 8800 GTX, DirectX 10 destekli ilk ekran kartı olmasının yanı sıra CUDA (Compute Unified Device Architecture) teknolojisini dünyaya tanıttı. Bu mimari, ekran kartlarının bilimsel hesaplama ve derin öğrenmede kullanılmasının kapısını araladı.',
+                trivia: 'Crysis (2007) çıktığında, oyunu yüksek ayarlarda akıcı çalıştırabilen nadir kartlardan biri 8800 GTX idi.'
+            },
+            {
+                id: 'fermi-kepler',
+                year: '2010–2012',
+                era: '2010-2017',
+                name: 'GTX 480 & GTX 680',
+                tagline: 'Tessellation ve GPU Boost Teknolojisi',
+                arch: 'Fermi / Kepler',
+                vram: '2 GB GDDR5',
+                node: '28 nm',
+                transistors: '3.54 Milyar',
+                transistorNum: 3.54,
+                bandwidthNum: 192.2,
+                tdp: '195 W',
+                msrp: '$499',
+                feature: 'DX11 Tessellation & GPU Boost',
+                shroudStyle: 'blower-angular',
+                photoUrl: 'https://images.unsplash.com/photo-1555680202-c86f0e12f086?auto=format&fit=crop&w=900&q=80',
+                photoCaption: '28nm üretim süreci ve dinamik saat hızı kontrolü (GPU Boost) dönemi.',
+                summary: 'DirectX 11 ile geometrik detayları artıran Fermi ve yüksek enerji verimliliği ile dinamik saat hızı sunan Kepler mimarisi.',
+                story: 'GTX 480 (Fermi), donanımsal Tessellation motorlarıyla oyun dünyasındaki yüzeylere gerçekçi derinlik kattı. 2012’de gelen GTX 680 (Kepler) ise güç tüketimini düşürürken sıcaklık ve güç payına göre frekansı otomatik artıran GPU Boost teknolojisini başlattı.',
+                trivia: 'Kepler mimarisiyle birlikte NVIDIA, kartların saat hızını sabitlemek yerine dinamik olarak optimize eden GPU Boost’u kalıcı hale getirdi.'
+            },
+            {
+                id: 'gtx-1080ti',
+                year: '2017',
+                era: '2010-2017',
+                name: 'GeForce GTX 1080 Ti',
+                tagline: 'Pascal Mimarisi ve Efsanevi Saf Performans',
+                arch: 'Pascal (GP102)',
+                vram: '11 GB GDDR5X',
+                node: '16 nm FinFET',
+                transistors: '12 Milyar',
+                transistorNum: 12.0,
+                bandwidthNum: 484,
+                tdp: '250 W',
+                msrp: '$699',
+                feature: '3584 CUDA & 11GB GDDR5X',
+                shroudStyle: 'fe-pascal',
+                photoUrl: 'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=900&q=80',
+                photoCaption: 'Çokgen metalik Founders Edition gövdesi ve 11 GB GDDR5X bellek mimarisi.',
+                summary: 'Donanım tarihinin en uzun ömürlü ve efsanevi kartlarından biri olan GTX 1080 Ti, 4K oyunculuğu ana akıma taşıdı.',
+                story: '16nm FinFET üretim süreciyle üretilen Pascal mimarili GTX 1080 Ti, 11 GB GDDR5X belleği ve devasa saat hızlarıyla selefi Titan X’i bile geride bıraktı. Yıllar boyunca oyuncuların vazgeçilmez fiyat/performans ikonu oldu.',
+                trivia: 'GTX 1080 Ti, çıkışından 7 yıl sonra bile modern 1080p oyunları çalıştırabilmesiyle "ölümsüz kart" lakabını aldı.'
+            },
+            {
+                id: 'rtx-2080ti',
+                year: '2018',
+                era: '2018-2023',
+                name: 'GeForce RTX 2080 Ti',
+                tagline: 'Turing Mimarisi, Ray Tracing ve DLSS 1.0',
+                arch: 'Turing (TU102)',
+                vram: '11 GB GDDR6',
+                node: '12 nm FFN',
+                transistors: '18.6 Milyar',
+                transistorNum: 18.6,
+                bandwidthNum: 616,
+                tdp: '260 W',
+                msrp: '$999',
+                feature: 'RT Çekirdekleri & Tensor AI',
+                shroudStyle: 'fe-turing',
+                photoUrl: 'https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=900&q=80',
+                photoCaption: 'Çift eksenel fanlı ikonik gümüş-siyah Founders Edition tasarımı ve ışın izleme çekirdekleri.',
+                summary: 'GTX dönemini kapatıp RTX çağını açan kart. Gerçek zamanlı ışın izleme ve yapay zeka destekli görüntü ölçeklemeyi tüketiciye sundu.',
+                story: '2018’de NVIDIA, 2006’daki CUDA devriminden sonraki en büyük mimari değişikliği gerçekleştirdi. Turing mimarisi, geleneksel CUDA çekirdeklerinin yanına ışın izleme için RT Çekirdekleri ve yapay zeka işlemleri için Tensor Çekirdekleri ekledi.',
+                trivia: 'RTX markası, "Ray Tracing Texel eXtreme" kavramını temsil eder ve grafik tarihinde yeni bir dönem başlattı.'
+            },
+            {
+                id: 'rtx-3090',
+                year: '2020',
+                era: '2018-2023',
+                name: 'GeForce RTX 3090',
+                tagline: 'Ampere Mimarisi ve 8K BFGPU Gücü',
+                arch: 'Ampere (GA102)',
+                vram: '24 GB GDDR6X',
+                node: '8 nm Samsung',
+                transistors: '28.3 Milyar',
+                transistorNum: 28.3,
+                bandwidthNum: 936,
+                tdp: '350 W',
+                msrp: '$1,499',
+                feature: '10.496 CUDA & 24GB GDDR6X',
+                shroudStyle: 'fe-ampere',
+                photoUrl: 'https://images.unsplash.com/photo-1624705002806-5d72df19c3ad?auto=format&fit=crop&w=900&q=80',
+                photoCaption: 'Çift yönlü hava akışı (Flow-Through) ve sonsuzluk çerçeveli dev soğutma mimarisi.',
+                summary: '2. nesil RT ve 3. nesil Tensor çekirdekleriyle ham performansta nesiller arası en büyük sıçramalardan birini gerçekleştiren dev.',
+                story: 'Ampere mimarisi, FP32 veri yollarını ikiye katlayarak hem oyunlarda hem de 3D render ve yerel yapay zeka eğitimlerinde muazzam bir hız sundu. 24 GB GDDR6X belleğiyle içerik üreticilerinin ve araştırmacıların gözdesi haline geldi.',
+                trivia: 'RTX 3090, üç yuva kaplayan devasa soğutma bloğu ve eksenel fan tasarımıyla Founders Edition tasarım dilini baştan yarattı.'
+            },
+            {
+                id: 'rtx-4090',
+                year: '2022',
+                era: '2018-2023',
+                name: 'GeForce RTX 4090',
+                tagline: 'Ada Lovelace ve DLSS 3 Frame Generation',
+                arch: 'Ada Lovelace (AD102)',
+                vram: '24 GB GDDR6X',
+                node: '4 nm TSMC 4N',
+                transistors: '76.3 Milyar',
+                transistorNum: 76.3,
+                bandwidthNum: 1008,
+                tdp: '450 W',
+                msrp: '$1,599',
+                feature: 'Optical Flow & DLSS 3 Kare Üretimi',
+                shroudStyle: 'fe-ada',
+                photoUrl: 'https://images.unsplash.com/photo-1618477388954-7852f32655ec?auto=format&fit=crop&w=900&q=80',
+                photoCaption: '76.3 milyar transistörlü AD102 yongası ve devasa buhar odalı (Vapor Chamber) soğutucu.',
+                summary: '76.3 milyar transistör ve yapay zeka ile sıfırdan ara kare üreten DLSS 3 Frame Generation teknolojisiyle performans sınırlarını yeniden çizdi.',
+                story: 'TSMC 4N üretim sürecine geçişle birlikte RTX 4090, 2.5 GHz üzeri saat hızlarına rahatlıkla ulaştı. Optical Flow Accelerator birimi sayesinde DLSS 3, iki gerçek kare arasına yapay zeka ile yeni bir kare ekleyerek akıcılığı ikiye katladı.',
+                trivia: 'RTX 4090, birçok ağır 4K Ray Tracing oyununda selefi RTX 3090’ın iki katına yakın performans sunmayı başardı.'
+            },
+            {
+                id: 'rtx-5090',
+                year: '2025',
+                era: '2024-2025',
+                name: 'GeForce RTX 5090',
+                tagline: 'Blackwell Mimarisi, 32GB GDDR7 ve DLSS 4',
+                arch: 'Blackwell (GB202)',
+                vram: '32 GB GDDR7 (512-bit)',
+                node: '4 nm TSMC 4NP',
+                transistors: '92.2 Milyar',
+                transistorNum: 92.2,
+                bandwidthNum: 1792,
+                tdp: '575 W',
+                msrp: '$1,999',
+                feature: 'DLSS 4 Multi Frame Gen & Neural Shaders',
+                shroudStyle: 'fe-blackwell',
+                photoUrl: 'https://images.unsplash.com/photo-1639322537228-f710d846310a?auto=format&fit=crop&w=900&q=80',
+                photoCaption: '92.2 milyar transistör, 512-bit GDDR7 bellek ve 2 slotluk çift akışlı Blackwell Founders tasarımı.',
+                summary: '92.2 milyar transistör, 1.79 TB/sn bant genişlikli 32 GB GDDR7 bellek ve tek kareden üç ek kare üreten DLSS 4 ile yapay zeka tabanlı nöral grafik devrimi.',
+                story: '2025 yılında tanıtılan RTX 5090, Blackwell mimarisiyle grafik işlemeyi tamamen yapay zeka merkezli bir yapıya dönüştürdü. 5. Nesil Tensor çekirdekleri ve 4. Nesil RT çekirdekleri; Neural Shaders (Nöral Gölgelendiriciler) ve DLSS 4 Multi Frame Generation ile 4K 240Hz tam ışın izlemeli (Path Tracing) oyun deneyimini gerçeğe dönüştürdü.',
+                trivia: 'RTX 5090 Founders Edition, 575W güç kapasitesine rağmen çift akışlı (Double Flow Through) yenilikçi soğutma tasarımıyla yalnızca 2 slot kalınlığında üretildi.'
+            }
+        ];
+
+        // Her GPU nesli için özel donanım illüstrasyonu üreten SVG motoru
+        function generateHardwareSVG(gpu) {
+            const isModernFE = ['fe-turing', 'fe-ampere', 'fe-ada', 'fe-blackwell'].includes(gpu.shroudStyle);
+            const isRetro = ['retro-pcb', 'retro-heatsink', 'classic-fan'].includes(gpu.shroudStyle);
+
+            if (isRetro) {
+                return `
+                <svg class="w-full h-full" viewBox="0 0 420 190" fill="none">
+                    <!-- Retro Yeşil/Siyah PCB Gövdesi -->
+                    <rect x="25" y="25" width="370" height="130" rx="8" fill="#132210" stroke="#76B900" stroke-width="1.8"/>
+                    <!-- PCI / AGP Alt Bağlantı Pinleri -->
+                    <rect x="75" y="155" width="180" height="14" rx="2" fill="#D97706"/>
+                    <g stroke="#0A0A0A" stroke-width="1.5">
+                        <line x1="90" y1="155" x2="90" y2="169"/><line x1="105" y1="155" x2="105" y2="169"/>
+                        <line x1="120" y1="155" x2="120" y2="169"/><line x1="135" y1="155" x2="135" y2="169"/>
+                        <line x1="150" y1="155" x2="150" y2="169"/><line x1="165" y1="155" x2="165" y2="169"/>
+                        <line x1="180" y1="155" x2="180" y2="169"/><line x1="195" y1="155" x2="195" y2="169"/>
+                        <line x1="210" y1="155" x2="210" y2="169"/><line x1="225" y1="155" x2="225" y2="169"/>
+                    </g>
+                    <!-- Sol I/O Braketi -->
+                    <rect x="14" y="15" width="11" height="155" rx="2" fill="#9CA3AF"/>
+                    <!-- Bellek Yongaları (VRAM) -->
+                    <rect x="70" y="42" width="34" height="24" rx="2" fill="#1F2937" stroke="#4B5563"/>
+                    <rect x="112" y="42" width="34" height="24" rx="2" fill="#1F2937" stroke="#4B5563"/>
+                    <rect x="275" y="42" width="34" height="24" rx="2" fill="#1F2937" stroke="#4B5563"/>
+                    <rect x="317" y="42" width="34" height="24" rx="2" fill="#1F2937" stroke="#4B5563"/>
+                    <!-- Merkez Soğutucu / Silikon -->
+                    <rect x="165" y="45" width="90" height="90" rx="8" fill="#18181B" stroke="#76B900" stroke-width="2"/>
+                    <circle cx="210" cy="90" r="32" fill="#0A0A0A" stroke="#76B900" stroke-width="1.5" stroke-dasharray="4 3" class="${gpu.shroudStyle === 'classic-fan' ? 'fan-spin' : ''}"/>
+                    <text x="210" y="94" text-anchor="middle" fill="#76B900" font-family="Rajdhani, sans-serif" font-weight="700" font-size="13">${gpu.year}</text>
+                    <!-- Devre Hatları -->
+                    <path d="M45 125 H140 L155 110" stroke="#76B900" stroke-width="1.2" opacity="0.5"/>
+                    <path d="M375 125 H280 L265 110" stroke="#76B900" stroke-width="1.2" opacity="0.5"/>
+                </svg>`;
+            }
+
+            if (isModernFE) {
+                return `
+                <svg class="w-full h-full" viewBox="0 0 420 190" fill="none">
+                    <!-- Founders Edition Unibody Metal Çerçeve -->
+                    <path d="M30 35 L48 22 H372 L390 35 V145 L372 158 H48 L30 145 Z" fill="#171717" stroke="#76B900" stroke-width="1.8"/>
+                    <!-- X-Şekilli İkonik Founders İskeleti -->
+                    <path d="M150 22 L210 90 L270 22" stroke="#52525B" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M150 158 L210 90 L270 158" stroke="#52525B" stroke-width="8" stroke-linecap="round"/>
+                    <!-- Sol Aksiyel Fan -->
+                    <circle cx="105" cy="90" r="46" fill="#09090B" stroke="#3F3F46" stroke-width="2"/>
+                    <g class="fan-spin">
+                        <circle cx="105" cy="90" r="38" stroke="#76B900" stroke-width="1.2" stroke-dasharray="8 6"/>
+                        <path d="M105 52 C118 68, 118 82, 105 90 C92 82, 92 68, 105 52 Z" fill="#27272A"/>
+                        <path d="M143 90 C127 103, 113 103, 105 90 C113 77, 127 77, 143 90 Z" fill="#27272A"/>
+                        <path d="M105 128 C92 112, 92 98, 105 90 C118 98, 118 112, 105 128 Z" fill="#27272A"/>
+                        <path d="M67 90 C83 77, 97 77, 105 90 C97 103, 83 103, 67 90 Z" fill="#27272A"/>
+                    </g>
+                    <circle cx="105" cy="90" r="11" fill="#18181B" stroke="#76B900" stroke-width="1.5"/>
+                    <!-- Sağ Aksiyel Fan (Flow-Through) -->
+                    <circle cx="315" cy="90" r="46" fill="#09090B" stroke="#3F3F46" stroke-width="2"/>
+                    <g class="fan-spin">
+                        <circle cx="315" cy="90" r="38" stroke="#76B900" stroke-width="1.2" stroke-dasharray="8 6"/>
+                        <path d="M315 52 C328 68, 328 82, 315 90 C302 82, 302 68, 315 52 Z" fill="#27272A"/>
+                        <path d="M353 90 C337 103, 323 103, 315 90 C323 77, 337 77, 353 90 Z" fill="#27272A"/>
+                        <path d="M315 128 C302 112, 302 98, 315 90 C328 98, 328 112, 315 128 Z" fill="#27272A"/>
+                        <path d="M277 90 C293 77, 307 77, 315 90 C307 103, 293 103, 277 90 Z" fill="#27272A"/>
+                    </g>
+                    <circle cx="315" cy="90" r="11" fill="#18181B" stroke="#76B900" stroke-width="1.5"/>
+                    <!-- Merkez LED GeForce RTX Rozeti -->
+                    <rect x="174" y="79" width="72" height="22" rx="4" fill="#0A0A0A" stroke="#76B900" stroke-width="1.4"/>
+                    <text x="210" y="94" text-anchor="middle" fill="#76B900" font-family="Rajdhani, sans-serif" font-weight="700" font-size="11" letter-spacing="1">GEFORCE RTX</text>
+                    <!-- PCIe x16 Slot -->
+                    <rect x="90" y="158" width="160" height="10" rx="2" fill="#76B900" fill-opacity="0.75"/>
+                </svg>`;
+            }
+
+            // 2004-2017 Blower / Pascal Founders Tasarımı
+            return `
+            <svg class="w-full h-full" viewBox="0 0 420 190" fill="none">
+                <polygon points="30,30 375,30 392,50 392,145 375,158 30,158" fill="#18181B" stroke="#76B900" stroke-width="1.6"/>
+                <!-- Çokgen Soğutucu Izgarası -->
+                <polygon points="55,48 245,48 265,94 245,140 55,140" fill="#101012" stroke="#3F3F46" stroke-width="1.4"/>
+                <line x1="75" y1="68" x2="235" y2="68" stroke="#27272A" stroke-width="3"/>
+                <line x1="75" y1="85" x2="245" y2="85" stroke="#27272A" stroke-width="3"/>
+                <line x1="75" y1="102" x2="245" y2="102" stroke="#27272A" stroke-width="3"/>
+                <line x1="75" y1="119" x2="235" y2="119" stroke="#27272A" stroke-width="3"/>
+                <!-- Türbin Fan -->
+                <circle cx="322" cy="94" r="42" fill="#09090B" stroke="#76B900" stroke-width="1.6"/>
+                <circle cx="322" cy="94" r="30" stroke="#52525B" stroke-width="2" stroke-dasharray="5 4" class="fan-spin"/>
+                <circle cx="322" cy="94" r="12" fill="#18181B" stroke="#76B900"/>
+                <!-- Yeşil GTX Aydınlatma Şeridi -->
+                <rect x="90" y="26" width="130" height="4" rx="2" fill="#76B900"/>
+                <text x="155" y="98" text-anchor="middle" fill="#FFFFFF" font-family="Rajdhani, sans-serif" font-weight="700" font-size="14" letter-spacing="1.5">GEFORCE GTX</text>
+            </svg>`;
+        }
+
+        // Silikon Kalıp (Die Shot Blueprint) SVG Üretici
+        function generateDieBlueprintSVG(gpu) {
+            return `
+            <div class="w-full flex flex-col sm:flex-row items-center justify-around gap-6 p-2">
+                <svg class="w-48 h-48 shrink-0" viewBox="0 0 200 200" fill="none">
+                    <rect x="15" y="15" width="170" height="170" rx="12" fill="#0B0F0A" stroke="#76B900" stroke-width="2"/>
+                    <!-- Çekirdek Küme Izgarası -->
+                    <g fill="#76B900" fill-opacity="0.18" stroke="#76B900" stroke-width="1">
+                        <rect x="28" y="28" width="42" height="32" rx="3"/>
+                        <rect x="79" y="28" width="42" height="32" rx="3"/>
+                        <rect x="130" y="28" width="42" height="32" rx="3"/>
+                        <rect x="28" y="140" width="42" height="32" rx="3"/>
+                        <rect x="79" y="140" width="42" height="32" rx="3"/>
+                        <rect x="130" y="140" width="42" height="32" rx="3"/>
+                    </g>
+                    <!-- Merkez Önbellek (L2 Cache) -->
+                    <rect x="28" y="68" width="144" height="64" rx="5" fill="#141414" stroke="#A3E635" stroke-width="1.5"/>
+                    <text x="100" y="96" text-anchor="middle" fill="#FFFFFF" font-family="Rajdhani, sans-serif" font-weight="700" font-size="15">${gpu.arch}</text>
+                    <text x="100" y="114" text-anchor="middle" fill="#76B900" font-family="monospace" font-size="10">${gpu.node} • ${gpu.transistors}</text>
+                </svg>
+                <div class="space-y-2.5 text-left max-w-sm">
+                    <div class="text-xs font-mono text-nvidia-green uppercase">Silikon Yonga Mimarisi</div>
+                    <h4 class="font-display text-2xl font-bold text-white">${gpu.arch} Çekirdek Düzeni</h4>
+                    <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                        <strong>${gpu.node}</strong> litografi süreciyle üretilen bu yonga, <strong>${gpu.transistors}</strong> transistör barındırır ve <strong>${gpu.feature}</strong> birimleriyle döneminin grafik işleme sınırlarını belirlemiştir.
+                    </p>
+                    <div class="pt-1 flex flex-wrap gap-2">
+                        <span class="px-2.5 py-1 rounded bg-black border border-nvidia-border text-[11px] font-mono text-gray-300">VRAM: ${gpu.vram}</span>
+                        <span class="px-2.5 py-1 rounded bg-black border border-nvidia-border text-[11px] font-mono text-nvidia-green">TDP: ${gpu.tdp}</span>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        const timelineContainer = document.getElementById('timeline-container');
+        const eraButtons = document.querySelectorAll('.era-btn');
+
+        // Zaman Çizelgesi Kartlarını Oluşturma Fonksiyonu (Görsel Vitrinli)
+        function renderTimeline(filterEra = 'all') {
+            timelineContainer.innerHTML = '';
+
+            const filteredData = filterEra === 'all' 
+                ? gpuMilestones 
+                : gpuMilestones.filter(item => item.era === filterEra);
+
+            filteredData.forEach((gpu, index) => {
+                const isEven = index % 2 === 0;
+                const isFlagship2025 = gpu.id === 'rtx-5090';
+
+                const cardWrapper = document.createElement('div');
+                cardWrapper.className = `relative flex flex-col lg:flex-row items-center justify-between ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'} group`;
+
+                cardWrapper.innerHTML = `
+                    <!-- Kart İçeriği -->
+                    <div class="w-full lg:w-[46%]">
+                        <div onclick="openModalById('${gpu.id}')" 
+                             class="cursor-pointer rounded-2xl overflow-hidden bg-nvidia-card border ${isFlagship2025 ? 'border-nvidia-green nvidia-glow' : 'border-nvidia-border'} nvidia-card-hover relative">
+                            
+                            ${isFlagship2025 ? '<div class="absolute top-3 right-3 z-20 bg-nvidia-green text-black text-[10px] font-bold px-3 py-1 rounded-md uppercase tracking-wider shadow-lg">Zirve • Blackwell</div>' : ''}
+
+                            <!-- Kart Üst Görsel Vitrini (Fotoğraf + Donanım Katmanı) -->
+                            <div class="relative h-44 sm:h-48 bg-black overflow-hidden border-b border-nvidia-border">
+                                <img 
+                                    src="${gpu.photoUrl}" 
+                                    alt="${gpu.name}" 
+                                    loading="lazy"
+                                    class="w-full h-full object-cover opacity-55 group-hover:scale-105 group-hover:opacity-70 transition-all duration-700"
+                                    onerror="this.onerror=null; this.src='https://placehold.co/800x400/121212/76B900?text=${encodeURIComponent(gpu.name)}';"
+                                />
+                                <div class="absolute inset-0 bg-gradient-to-t from-nvidia-card via-black/45 to-transparent"></div>
+                                
+                                <!-- Özel Donanım İllüstrasyon Katmanı -->
+                                <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+                                    <div class="w-64 sm:w-72 h-32 drop-shadow-[0_10px_18px_rgba(0,0,0,0.85)]">
+                                        ${generateHardwareSVG(gpu)}
+                                    </div>
+                                </div>
+
+                                <!-- Sol Üst Yıl ve Mimari Rozeti -->
+                                <div class="absolute top-3 left-3 flex items-center gap-2">
+                                    <span class="px-2.5 py-1 rounded-md bg-nvidia-green text-black font-mono font-bold text-xs shadow">
+                                        ${gpu.year}
+                                    </span>
+                                    <span class="px-2.5 py-1 rounded-md bg-black/80 backdrop-blur border border-white/10 text-[11px] font-mono text-gray-200">
+                                        ${gpu.node}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Kart Metin Alanı -->
+                            <div class="p-6">
+                                <div class="flex items-center justify-between gap-2 text-xs font-mono text-nvidia-green mb-1">
+                                    <span>${gpu.arch}</span>
+                                    <span>${gpu.transistors} Transistör</span>
+                                </div>
+
+                                <h3 class="font-display text-2xl sm:text-3xl font-bold text-white group-hover:text-nvidia-green transition-colors">
+                                    ${gpu.name}
+                                </h3>
+                                <p class="text-xs sm:text-sm font-medium text-gray-300 mt-1 mb-3">
+                                    ${gpu.tagline}
+                                </p>
+
+                                <p class="text-xs sm:text-sm text-gray-400 leading-relaxed mb-5">
+                                    ${gpu.summary}
+                                </p>
+
+                                <!-- Alt Teknik Etiketler & Galeri Butonu -->
+                                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-nvidia-border/80">
+                                    <div class="flex items-center gap-2 text-xs font-mono text-gray-300">
+                                        <span class="w-2 h-2 rounded-full bg-nvidia-green"></span>
+                                        <span>${gpu.vram}</span>
+                                    </div>
+                                    <span class="text-xs font-semibold text-nvidia-green inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                                        Galeri & Teknik Dosya
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                                        </svg>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Orta Zaman Çizelgesi Noktası (Masaüstü) -->
+                    <div class="hidden lg:flex items-center justify-center w-10 h-10 rounded-full bg-nvidia-dark border-2 ${isFlagship2025 ? 'border-nvidia-green scale-125 shadow-[0_0_15px_#76B900]' : 'border-nvidia-border group-hover:border-nvidia-green'} z-10 transition-all">
+                        <div class="w-3 h-3 rounded-full ${isFlagship2025 ? 'bg-nvidia-green animate-ping' : 'bg-nvidia-green'}"></div>
+                    </div>
+
+                    <!-- Karşı Taraf Dönem Özeti & Silikon Bilgisi (Masaüstü) -->
+                    <div class="hidden lg:block w-[46%]">
+                        <div class="px-6 ${isEven ? 'text-left' : 'text-right'} space-y-2">
+                            <span class="font-display text-6xl font-bold text-white/[0.05] select-none tracking-wider block">
+                                ${gpu.year}
+                            </span>
+                            <div class="inline-block px-3 py-1 rounded-lg bg-nvidia-card border border-nvidia-border text-xs font-mono text-nvidia-green">
+                                ${gpu.feature}
+                            </div>
+                            <div class="text-xs text-gray-500 font-mono">
+                                Çıkış Fiyatı: <span class="text-gray-300">${gpu.msrp}</span> • TDP: <span class="text-gray-300">${gpu.tdp}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                timelineContainer.appendChild(cardWrapper);
+            });
+        }
+
+        // Dönem Filtresi Tıklama Olayları
+        eraButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                eraButtons.forEach(b => {
+                    b.classList.remove('bg-nvidia-green', 'text-black', 'active');
+                    b.classList.add('bg-nvidia-card', 'text-gray-300', 'border', 'border-nvidia-border');
+                });
+                btn.classList.remove('bg-nvidia-card', 'text-gray-300', 'border', 'border-nvidia-border');
+                btn.classList.add('bg-nvidia-green', 'text-black', 'active');
+
+                const selectedEra = btn.getAttribute('data-era');
+                renderTimeline(selectedEra);
+            });
+        });
+
+        // Transistör & Bellek Evrimi Çubuk Grafiği
+        let currentChartMetric = 'transistor';
+
+        function switchChartMetric(metric) {
+            currentChartMetric = metric;
+            const btnT = document.getElementById('metric-transistor');
+            const btnB = document.getElementById('metric-bandwidth');
+
+            if (metric === 'transistor') {
+                btnT.className = 'px-4 py-2 rounded-lg bg-nvidia-green text-black font-bold text-xs transition-all';
+                btnB.className = 'px-4 py-2 rounded-lg bg-nvidia-card text-gray-300 border border-nvidia-border hover:border-nvidia-green font-semibold text-xs transition-all';
+            } else {
+                btnB.className = 'px-4 py-2 rounded-lg bg-nvidia-green text-black font-bold text-xs transition-all';
+                btnT.className = 'px-4 py-2 rounded-lg bg-nvidia-card text-gray-300 border border-nvidia-border hover:border-nvidia-green font-semibold text-xs transition-all';
+            }
+            renderEvolutionChart();
+        }
+
+        function renderEvolutionChart() {
+            const container = document.getElementById('evolution-bars');
+            container.innerHTML = '';
+
+            // Önemli kilometre taşlarını seçelim
+            const keyCards = gpuMilestones.filter(g => ['nv1', 'geforce-256', 'gtx-8800', 'gtx-1080ti', 'rtx-2080ti', 'rtx-3090', 'rtx-4090', 'rtx-5090'].includes(g.id));
+            const maxVal = currentChartMetric === 'transistor' ? 92.2 : 1792;
+
+            keyCards.forEach(gpu => {
+                const rawVal = currentChartMetric === 'transistor' ? gpu.transistorNum : gpu.bandwidthNum;
+                const displayVal = currentChartMetric === 'transistor' ? gpu.transistors : `${gpu.bandwidthNum} GB/sn`;
+                // Küçük değerlerin de görünür olması için minimum %2 genişlik
+                const pct = Math.max(2, Math.round((rawVal / maxVal) * 100));
+
+                const row = document.createElement('div');
+                row.className = 'space-y-1.5';
+                row.innerHTML = `
+                    <div class="flex justify-between text-xs font-mono">
+                        <span class="text-gray-300 font-semibold">${gpu.year} — ${gpu.name}</span>
+                        <span class="text-nvidia-green font-bold">${displayVal}</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-black border border-nvidia-border overflow-hidden">
+                        <div class="h-full rounded-full bg-gradient-to-r from-nvidia-green/70 to-nvidia-green transition-all duration-700" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // İki Kartı Yan Yana Karşılaştırma Sistemi
+        function initComparisonSelectors() {
+            const leftSel = document.getElementById('compare-left');
+            const rightSel = document.getElementById('compare-right');
+
+            gpuMilestones.forEach(gpu => {
+                const opt1 = new Option(`${gpu.year} — ${gpu.name}`, gpu.id);
+                const opt2 = new Option(`${gpu.year} — ${gpu.name}`, gpu.id);
+                leftSel.add(opt1);
+                rightSel.add(opt2);
+            });
+
+            // Varsayılan karşılaştırma: Efsanevi GTX 1080 Ti vs RTX 5090
+            leftSel.value = 'gtx-1080ti';
+            rightSel.value = 'rtx-5090';
+            renderComparison();
+        }
+
+        function renderComparison() {
+            const leftGpu = gpuMilestones.find(g => g.id === document.getElementById('compare-left').value);
+            const rightGpu = gpuMilestones.find(g => g.id === document.getElementById('compare-right').value);
+
+            document.getElementById('compare-left-card').innerHTML = buildComparisonCardHTML(leftGpu);
+            document.getElementById('compare-right-card').innerHTML = buildComparisonCardHTML(rightGpu);
+        }
+
+        function buildComparisonCardHTML(gpu) {
+            if (!gpu) return '';
+            return `
+                <div class="space-y-4">
+                    <div class="h-32 rounded-xl bg-black border border-nvidia-border p-3 flex items-center justify-center">
+                        ${generateHardwareSVG(gpu)}
+                    </div>
+                    <div>
+                        <div class="text-xs font-mono text-nvidia-green">${gpu.year} • ${gpu.arch}</div>
+                        <h4 class="font-display text-2xl font-bold text-white">${gpu.name}</h4>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 text-xs">
+                        <div class="p-2.5 rounded-lg bg-nvidia-dark border border-nvidia-border">
+                            <span class="text-gray-500 block">VRAM</span>
+                            <span class="font-bold text-white">${gpu.vram}</span>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-nvidia-dark border border-nvidia-border">
+                            <span class="text-gray-500 block">Üretim</span>
+                            <span class="font-bold text-white">${gpu.node}</span>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-nvidia-dark border border-nvidia-border">
+                            <span class="text-gray-500 block">Transistör</span>
+                            <span class="font-bold text-nvidia-green">${gpu.transistors}</span>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-nvidia-dark border border-nvidia-border">
+                            <span class="text-gray-500 block">TDP / Fiyat</span>
+                            <span class="font-bold text-white">${gpu.tdp} / ${gpu.msrp}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Modal Kontrol & Çok Sekmeli Görsel Galeri Fonksiyonları
+        const modal = document.getElementById('gpu-modal');
+        let activeModalGpu = null;
+
+        function openModalById(id) {
+            const gpu = gpuMilestones.find(item => item.id === id);
+            if (!gpu) return;
+            activeModalGpu = gpu;
+
+            document.getElementById('modal-year').textContent = gpu.year;
+            document.getElementById('modal-arch').textContent = gpu.arch;
+            document.getElementById('modal-title').textContent = gpu.name;
+            document.getElementById('modal-subtitle').textContent = gpu.tagline;
+            document.getElementById('spec-arch').textContent = gpu.arch;
+            document.getElementById('spec-vram').textContent = gpu.vram;
+            document.getElementById('spec-node').textContent = gpu.node;
+            document.getElementById('spec-transistors').textContent = gpu.transistors;
+            document.getElementById('spec-tdp').textContent = gpu.tdp;
+            document.getElementById('spec-msrp').textContent = gpu.msrp;
+            document.getElementById('modal-story').textContent = gpu.story;
+            document.getElementById('modal-trivia').textContent = gpu.trivia;
+
+            switchModalView('hardware');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function switchModalView(viewType) {
+            if (!activeModalGpu) return;
+            const stage = document.getElementById('modal-visual-stage');
+            const tabs = document.querySelectorAll('.modal-tab');
+
+            tabs.forEach(t => {
+                t.className = 'modal-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-nvidia-dark text-gray-300 border border-nvidia-border hover:border-nvidia-green transition-all';
+            });
+            const activeTab = document.getElementById(`tab-${viewType}`);
+            if (activeTab) {
+                activeTab.className = 'modal-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-nvidia-green text-black transition-all';
+            }
+
+            if (viewType === 'hardware') {
+                stage.innerHTML = `
+                    <div class="w-full max-w-md py-3">
+                        ${generateHardwareSVG(activeModalGpu)}
+                        <p class="text-center text-xs text-gray-400 font-mono mt-2">${activeModalGpu.name} — Referans Soğutucu & Kart Mimarisi</p>
+                    </div>
+                `;
+            } else if (viewType === 'photo') {
+                stage.innerHTML = `
+                    <div class="w-full relative rounded-lg overflow-hidden">
+                        <img 
+                            src="${activeModalGpu.photoUrl}" 
+                            alt="${activeModalGpu.name} Donanım Fotoğrafı" 
+                            class="w-full h-64 object-cover rounded-lg"
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x450/121212/76B900?text=${encodeURIComponent(activeModalGpu.name)}';"
+                        />
+                        <div class="mt-2.5 flex items-center justify-between text-xs text-gray-300 bg-black/70 px-3 py-2 rounded-lg border border-nvidia-border">
+                            <span>${activeModalGpu.photoCaption}</span>
+                            <span class="text-nvidia-green font-mono shrink-0 ml-2">[${activeModalGpu.year}]</span>
+                        </div>
+                    </div>
+                `;
+            } else if (viewType === 'die') {
+                stage.innerHTML = generateDieBlueprintSVG(activeModalGpu);
+            }
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // Modal Dışına Tıklanınca veya ESC ile Kapatma
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+
+        // Sayfa Yüklendiğinde Tüm Bileşenleri Başlat
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTimeline('all');
+            renderEvolutionChart();
+            initComparisonSelectors();
+        });
+    </script>
+</body>
+</html>
